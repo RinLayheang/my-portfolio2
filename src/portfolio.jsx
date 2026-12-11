@@ -753,7 +753,6 @@ function ProjectCard({ p, i }) {
 }
 
 function Projects() {
-  const years = projects.map((p) => p.year).sort();
   return (
     <section id="projects" className="section">
       <Contours />
