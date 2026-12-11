@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { CasePage, CaseHero, CaseSection, Stats, Cards, ExternalBtn, InternalBtn, ArrowUpRight } from "./CaseStudy.jsx";
 
@@ -7,6 +8,44 @@ import { CasePage, CaseHero, CaseSection, Stats, Cards, ExternalBtn, InternalBtn
 const GH = "https://github.com/RinLayheang/";
 
 const PROJECTS = {
+  romluek: {
+    name: "Romluek",
+    eyebrow: "Web app · Productivity · 2026",
+    title: <>Romluek<br /><em>beat every <mark>deadline</mark></em></>,
+    lede: "A free task and deadline reminder web app: put your work on one board, watch a live countdown on what is due, and switch between English and Khmer.",
+    tags: ["HTML", "CSS", "JavaScript", "Supabase"],
+    img: "romluek", alt: "Romluek poster: Beat every deadline, with the app on a laptop and a phone",
+    live: "https://romluek.vercel.app/", code: GH + "romluek",
+    // plays across the top, muted and on a loop, like an ad
+    video: { src: "/video/romluek.mp4", poster: "/img/romluek-video.webp", name: "Romluek ad" },
+    // the cards around the ad
+    stage: {
+      mascot: "/img/romluek-mascot.webp",
+      task: "Compile user research", due: 3 * 3600 + 41 * 60 + 37,
+      views: ["Board", "Table", "Calendar", "Workflow"],
+    },
+    caption: {
+      ticker: ["Beat every deadline", "Live countdown", "Board, table, calendar", "English · ខ្មែរ", "Free, no sign-up"],
+      team: ["Rin Layheang", "Man Chansothiriny", "Roun Kimlay"],
+    },
+    poster: { label: "Poster", title: "The product poster", sub: "The thumbnail for Romluek: the app on a laptop and a phone, with its countdown and mascot.", src: "/img/romluek-2400.webp" },
+    showcase: {
+      title: <>Never forget<br />what matters</>,
+      cta: { label: "Try it:", text: "romluek.vercel.app", href: "https://romluek.vercel.app/" },
+      notes: ["Free, with no sign-up", "English and Khmer", "Optional team workspaces", "Tasks stay in your browser"],
+      cards: [
+        { img: "romluek-dashboard", title: "Home", line: "Your next deadline, up top", bg: "#e4ff8a" },
+        { img: "romluek-board", title: "Board", line: "To do all the way to Done", bg: "#c0dcff" },
+        { img: "romluek-table", title: "Table", line: "Filter every task", bg: "#ffd4f6" },
+        { img: "romluek-calendar", title: "Calendar", line: "Deadlines by day", bg: "#a99cff" },
+        { img: "romluek-workflow", title: "Workflow", line: "See what is blocked", bg: "#ffe3a3" },
+        { img: "romluek-countdown", title: "Countdown", line: "Down to the second", bg: "#2f5bea", ink: "#fff" },
+      ],
+    },
+    sections: [],
+    stack: ["HTML5", "CSS3", "JavaScript", "localStorage", "Supabase", "Vercel"],
+  },
+
   dinogame: {
     name: "Dino Game",
     eyebrow: "Game · Scratch · 2025",
@@ -250,6 +289,139 @@ const PROJECTS = {
   },
 };
 
+// feature cards fanned like a poster collection; each opens its screenshot full size
+function Showcase({ name, data }) {
+  return (
+    <section className="case-sec show">
+      <h2 className="cond show-title">{data.title}</h2>
+      <div className="show-cta">
+        <span>{data.cta.label}</span>
+        <a href={data.cta.href} target="_blank" rel="noopener noreferrer">{data.cta.text}</a>
+      </div>
+      <ul className="show-notes">
+        {data.notes.map((n) => <li key={n}><ArrowUpRight />{n}</li>)}
+      </ul>
+      <ul className="show-fan">
+        {data.cards.map((c, i) => (
+          <li key={c.title} style={{ "--o": i - (data.cards.length - 1) / 2, "--bg": c.bg, "--fg": c.ink || "#17161b" }}>
+            <a href={`/img/${c.img}-1200.webp`} target="_blank" rel="noopener noreferrer">
+              <strong className="cond">{c.title}</strong>
+              <span>{c.line}</span>
+              <img src={`/img/${c.img}-640.webp`} srcSet={`/img/${c.img}-640.webp 640w, /img/${c.img}-1200.webp 1200w`} sizes="400px" width="640" height="400" alt={`${name} ${c.title.toLowerCase()} screen`} loading="lazy" decoding="async" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// a countdown that really ticks, starting over when it runs out
+function Countdown({ task, due }) {
+  const [left, setLeft] = useState(due);
+  useEffect(() => {
+    const t = setInterval(() => setLeft((s) => (s > 0 ? s - 1 : due)), 1000);
+    return () => clearInterval(t);
+  }, [due]);
+  const parts = [["hours", left / 3600], ["min", (left % 3600) / 60], ["sec", left % 60]];
+  return (
+    <div className="ad-card ad-count">
+      <small>{task} · due in</small>
+      <div>
+        {parts.map(([unit, n]) => <b key={unit} className="cond">{String(Math.floor(n)).padStart(2, "0")}<i>{unit}</i></b>)}
+      </div>
+    </div>
+  );
+}
+
+// the ad across the top of the page, with sound, framed by product cards
+function AdStage({ video, stage, live }) {
+  const ref = useRef(null);
+  const [sound, setSound] = useState(false);
+  // controls only, and no autoplay, for visitors who ask for less motion
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  useEffect(() => {
+    const v = ref.current;
+    if (calm) return;
+    // browsers may refuse to autoplay with sound; then play muted and offer the button
+    const start = () => v.play().catch((err) => {
+      if (err.name !== "NotAllowedError") return; // e.g. scrolled away before it started
+      v.muted = true;
+      v.play().catch(() => {});
+    });
+    // plays only while on screen, so the sound doesn't follow the visitor down the page
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : v.pause()), { threshold: 0.35 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [calm]);
+
+  // the button shows what the video is really doing
+  const sync = (e) => setSound(!e.currentTarget.muted);
+  const toggle = () => {
+    const v = ref.current;
+    v.muted = !v.muted;
+    v.play().catch(() => {});
+  };
+
+  return (
+    <section className="ad-stage">
+      <div className="ad-side is-left">
+        <div className="ad-card ad-free"><strong className="cond">Free</strong><span>No sign-up. Open it and add a task.</span></div>
+        <Countdown task={stage.task} due={stage.due} />
+        <img className="ad-mascot" src={stage.mascot} width="420" height="336" alt="" />
+      </div>
+
+      <div className="case-frame ad-screen">
+        <video ref={ref} className="case-video" src={video.src} poster={video.poster} aria-label={video.name} controls={calm} loop playsInline preload="auto" onPlay={sync} onVolumeChange={sync} />
+      </div>
+
+      <div className="ad-side is-right">
+        <div className="ad-card ad-done"><b>✓</b>Done on time</div>
+        <ul className="ad-card ad-views">
+          {stage.views.map((v) => <li key={v}>{v}</li>)}
+        </ul>
+        {!calm && (
+          <button type="button" className="ad-card ad-sound" onClick={toggle} aria-pressed={sound}>
+            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={sound ? "M4 10v4h4l5 4V6L8 10H4Zm12-1a4 4 0 0 1 0 6m2.5-9a8 8 0 0 1 0 12" : "M4 10v4h4l5 4V6L8 10H4Zm12 0 5 4m0-4-5 4"} /></svg>
+            {sound ? "Sound on" : "Tap for sound"}
+          </button>
+        )}
+        <a className="ad-card ad-go" href={live} target="_blank" rel="noopener noreferrer">Start free <ArrowUpRight /></a>
+      </div>
+    </section>
+  );
+}
+
+// what sits under the ad: a tilted ticker, then the name and the story side by side
+function AdCaption({ p, actions }) {
+  const words = p.caption.ticker;
+  return (
+    <>
+      <div className="ad-ticker" aria-hidden="true">
+        <div>
+          {[0, 1].map((copy) => words.map((w) => <span key={copy + w} className="cond">{w}<b>✦</b></span>))}
+        </div>
+      </div>
+      <section className="ad-caption">
+        <div className="case-in">
+          <h1 className="cond" style={{ "--i": 0 }}>{p.title}</h1>
+        </div>
+        <div className="case-in">
+          <p className="hud-label case-eyebrow" style={{ "--i": 1 }}>{p.eyebrow}</p>
+          <p className="case-lede" style={{ "--i": 2 }}>{p.lede}</p>
+          <ul className="ad-team" style={{ "--i": 3 }} aria-label="Built by">
+            {p.caption.team.map((n) => (
+              <li key={n}><b aria-hidden="true">{n.split(" ").map((part) => part[0]).join("")}</b>{n}</li>
+            ))}
+          </ul>
+          <div className="case-actions" style={{ "--i": 4 }}>{actions}</div>
+        </div>
+      </section>
+    </>
+  );
+}
+
 export default function ProjectDetail() {
   const { slug } = useParams();
   const p = PROJECTS[slug];
@@ -282,6 +454,12 @@ export default function ProjectDetail() {
         ),
       }}
     >
+      {p.video ? (
+        <>
+          <AdStage video={p.video} stage={p.stage} live={p.live} />
+          <AdCaption p={p} actions={links} />
+        </>
+      ) : (
       <CaseHero
         eyebrow={p.eyebrow}
         title={p.title}
@@ -301,8 +479,19 @@ export default function ProjectDetail() {
           </figure>
         }
       />
+      )}
 
       {p.stats && <Stats items={p.stats} />}
+
+      {p.poster && (
+        <CaseSection label={p.poster.label} title={p.poster.title} sub={p.poster.sub}>
+          <a href={p.poster.src} target="_blank" rel="noopener noreferrer" className="case-frame case-banner">
+            <img src={p.poster.src} width="2400" height="1260" alt={p.alt} loading="lazy" decoding="async" />
+          </a>
+        </CaseSection>
+      )}
+
+      {p.showcase && <Showcase name={p.name} data={p.showcase} />}
 
       {p.embed && (
         <CaseSection label={p.embed.label} title={p.embed.title} sub={p.embed.sub}>

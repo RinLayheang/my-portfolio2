@@ -421,6 +421,7 @@
   gap: 12px;
   justify-self: start;
   text-align: left;
+  white-space: nowrap;
   padding: 4px 14px 4px 4px;
   border-radius: 999px;
   transition: background-color 0.2s;
@@ -470,8 +471,11 @@
 }
 
 .hero-cta {
+  grid-column: 3;
+  justify-self: end;
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   gap: 10px;
   padding: 12px 22px;
   border: 1px solid var(--teal);
@@ -560,6 +564,7 @@
   .hero-portrait {
     position: relative;
     left: auto;
+    bottom: auto; /* the desktop's -40px would push it down over the panels */
     transform: none;
     height: auto;
     width: min(100%, 720px);
@@ -569,14 +574,19 @@
   .hero-panels {
     width: auto;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    padding: 24px var(--gutter) 0;
+    padding: 8px var(--gutter) 0;
   }
 
+  /* facts on their own row, then the switch and the button at opposite ends */
   .hero-bar {
-    grid-template-columns: 1fr;
-    justify-items: start;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
     padding: 28px var(--gutter) 0;
-    gap: 20px;
+    gap: 20px 12px;
+  }
+
+  .hero-cta {
+    grid-column: auto;
   }
 
   .hero-social {
@@ -792,5 +802,26 @@
 
   .hero-panels {
     gap: 8px;
+  }
+
+  .hud {
+    padding: 12px;
+  }
+
+  .hero-cta {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+}
+
+/* very small phones: the switch and the button each take a full row */
+@media (max-width: 340px) {
+  .hero-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-cta {
+    justify-self: stretch;
+    justify-content: center;
   }
 }

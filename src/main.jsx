@@ -3,6 +3,7 @@ import React, { lazy, Suspense } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Portfolio from './portfolio.jsx'
+import './smoothScroll.js'
 
 // Project pages are split into their own chunks so the home page doesn't download them
 const PassKruNgep = lazy(() => import('./project/passkru_ngep.jsx'))

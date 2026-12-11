@@ -66,6 +66,14 @@ const img = (name, sizes) => ({
 
 const projects = [
   {
+    name: "Romluek",
+    desc: "A free task and deadline reminder web app with live countdowns, board, table and calendar views, in English and Khmer. Built by a team of three.",
+    type: "Web App", year: "2026", kind: "build",
+    path: "/project/romluek",
+    img: img("romluek", [640, 1200]), imgAlt: "Romluek poster: Beat every deadline, with the app on a laptop and a phone",
+    url: "https://romluek.vercel.app/",
+  },
+  {
     name: "Dino Run 3D",
     desc: "A fully 3D reimagining of the classic endless runner game. Jump, duck, and dodge obstacles as you speed through the desert.",
     type: "Three.js", year: "2026", kind: "build",
@@ -222,10 +230,27 @@ function useScrollReveal() {
 }
 
 // Arriving at /#section from another page: the browser tries to jump before React has rendered
-// the section, so jump once it exists.
+// the section, so jump once it exists. Coming back from a project page returns to where it was opened.
+const RETURN_KEY = "home-scroll";
 function useHashScroll() {
   const { hash } = useLocation();
+
   useEffect(() => {
+    const remember = (e) => {
+      if (e.target.closest?.('a[href^="/project/"]')) sessionStorage.setItem(RETURN_KEY, String(window.scrollY));
+    };
+    document.addEventListener("click", remember, true);
+    return () => document.removeEventListener("click", remember, true);
+  }, []);
+
+  useEffect(() => {
+    const back = sessionStorage.getItem(RETURN_KEY);
+    if (back !== null) {
+      window.scrollTo({ top: Number(back), behavior: "instant" });
+      // forgotten on the next tick, so React's double-run in development still sees it
+      const t = setTimeout(() => sessionStorage.removeItem(RETURN_KEY), 0);
+      return () => clearTimeout(t);
+    }
     if (!hash) return;
     const el = document.getElementById(decodeURIComponent(hash.slice(1)));
     el?.scrollIntoView({ behavior: "instant", block: "start" });
@@ -499,9 +524,7 @@ function Hero() {
             <span className="hero-switch-sub">Switch portrait</span>
           </span>
         </button>
-        <div style={{ gridColumn: 3, justifySelf: 'end' }}>
-          <a href="#projects" className="hero-cta">View projects <ArrowUpRight /></a>
-        </div>
+        <a href="#projects" className="hero-cta">View projects <ArrowUpRight /></a>
       </div>
     </section>
   );
@@ -915,7 +938,7 @@ function Lightbox({ index, setIndex }) {
 
   const g = images[index];
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label="Poster viewer" onClick={close}>
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label="Poster viewer" onClick={close} data-lenis-prevent>
       <button ref={closeRef} type="button" className="lb-btn lb-close" onClick={close} aria-label="Close"><Close /></button>
       {index > 0 && (
         <button type="button" className="lb-btn lb-prev" onClick={(e) => { e.stopPropagation(); step(-1); }} aria-label="Previous poster"><Chevron dir="left" /></button>

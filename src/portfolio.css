@@ -21,6 +21,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+/* Lenis does the easing itself (see smoothScroll.js); native smoothing on top of it would lag */
+html.lenis { scroll-behavior: auto; }
 body {
   background: var(--paper);
   color: var(--ink);
@@ -401,6 +403,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .contact-title { font-size: clamp(64px, 20vw, 110px); }
   .contact-sub { font-size: 16px; }
   .footer { flex-direction: column; align-items: start; gap: 8px; }
+}
+
+/* ── Touch: bigger tap areas for the small controls, without changing how they look ── */
+@media (pointer: coarse) {
+  .venture-detail, .carousel-dots button { position: relative; }
+  .venture-detail::after { content: ""; position: absolute; inset: -12px -6px; }
+  .carousel-dots button::after { content: ""; position: absolute; inset: -14px -3px; }
 }
 
 /* ── Scroll reveal (see useScrollReveal) ──
