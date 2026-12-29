@@ -8,6 +8,58 @@ import { CasePage, CaseHero, CaseSection, Stats, Cards, ExternalBtn, InternalBtn
 const GH = "https://github.com/RinLayheang/";
 
 const PROJECTS = {
+  signvoice: {
+    name: "SignVoice",
+    eyebrow: "Data science · Computer vision · 2026",
+    title: <>SignVoice<br /><em>sign to voice in Khmer</em></>,
+    lede: "A prototype that turns Khmer Sign Language into Khmer text and speech, entirely in the browser. You sign to the camera, lower your hands, and hear the word.",
+    tags: ["MediaPipe", "JavaScript", "Computer vision"],
+    img: "signvoice", alt: "SignVoice poster: sign to voice in Khmer",
+    live: "https://signvoice-three.vercel.app/", code: GH + "signvoice",
+    stats: [
+      { value: "11", label: "Signs in the prototype's fixed list" },
+      { value: "158", label: "Recorded examples each new sign is compared with" },
+    ],
+    poster: { label: "The app", title: "Sign, then listen", sub: "The camera view, the result and the list of signs on one screen.", src: "/img/signvoice-app-2400.webp" },
+    sections: [
+      {
+        label: "How it works", title: "From hands to words", sub: "It is a prototype with very few signers, not checked by Khmer Sign Language experts, and not an interpreter.",
+        cards: [
+          { icon: "users", title: "Track the signer", desc: "MediaPipe finds the body and both hands in every camera frame." },
+          { icon: "chart", title: "Match the motion", desc: "Each sign becomes 40 frames of 57 numbers, compared with recorded examples to find the closest one." },
+          { icon: "book", title: "Say it in Khmer", desc: "The matched word appears on screen and is spoken aloud." },
+        ],
+      },
+    ],
+    stack: ["JavaScript", "MediaPipe", "Web Workers", "Vercel"],
+  },
+
+  solar: {
+    name: "Solar",
+    eyebrow: "3D web app · Education · 2026",
+    title: <>Solar<br /><em>the solar system in Khmer</em></>,
+    lede: "An interactive 3D solar system for learning astronomy in Khmer or English. Pick a planet to fly to it, or change the date and watch the planets move. Built with a teammate.",
+    tags: ["React", "Three.js", "React Three Fiber"],
+    img: "solar", alt: "Solar poster: Saturn and the title Solar",
+    live: "https://solar.rinlayheang.me/",
+    stats: [
+      { value: "9", label: "Bodies to fly to: the Sun and eight planets" },
+      { value: "2", label: "Languages: Khmer and English" },
+    ],
+    poster: { label: "Inside", title: "Fly to a planet", sub: "Facts for each one sit beside the 3D view.", src: "/img/solar-earth-2400.webp" },
+    sections: [
+      {
+        label: "What's inside", title: "Explore space", sub: "Made for space lovers and science classes.",
+        cards: [
+          { icon: "chart", title: "Real positions", desc: "Planets sit where they are on the chosen date, from 1800 to 2100, based on NASA JPL orbit data." },
+          { icon: "cards", title: "Control time", desc: "Pause, go back, or run a day, a month or a year every second." },
+          { icon: "book", title: "Khmer narration", desc: "Spoken explanations in Khmer for Mercury, Venus, Earth and Mars." },
+        ],
+      },
+    ],
+    stack: ["React", "Vite", "Three.js", "React Three Fiber", "Zustand", "MapLibre"],
+  },
+
   romluek: {
     name: "Romluek",
     eyebrow: "Web app · Productivity · 2026",

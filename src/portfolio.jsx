@@ -35,7 +35,8 @@ import sqlLogo from "./assets/logos/sql.svg";
 import seabornLogo from "./assets/logos/seaborn.svg";
 import aiLogo from "./assets/logos/ai.svg";
 import railwayLogo from "./assets/logos/railway.svg"; // Devicon's is white-on-transparent
-import { SignVoice, TechVideos } from "./highlights";
+import { TechVideos } from "./highlights";
+import { HelloRobot } from "./hello";
 
 /* ── Content ── */
 // The skill areas, each with the tools used in it.
@@ -66,6 +67,22 @@ const img = (name, sizes) => ({
 });
 
 const projects = [
+  {
+    name: "SignVoice",
+    desc: "Khmer Sign Language to Khmer text and speech, running in the browser. A computer vision prototype: the camera video never leaves your device.",
+    type: "Data Science", year: "2026", kind: "build",
+    path: "/project/signvoice",
+    img: img("signvoice", [640, 1200]), imgAlt: "SignVoice poster: sign to voice in Khmer",
+    url: "https://signvoice-three.vercel.app/",
+  },
+  {
+    name: "Solar",
+    desc: "An interactive 3D solar system in Khmer and English, with planets placed where they really are on the date you pick. Built with a teammate.",
+    type: "Three.js", year: "2026", kind: "build",
+    path: "/project/solar",
+    img: img("solar", [640, 1200]), imgAlt: "Solar poster: Saturn and the title Solar",
+    url: "https://solar.rinlayheang.me/",
+  },
   {
     name: "Romluek",
     desc: "A free task and deadline reminder web app with live countdowns, board, table and calendar views, in English and Khmer. Built by a team of three.",
@@ -991,7 +1008,7 @@ export default function Portfolio() {
           <Achievements />
           <Skills />
           <Projects />
-          <SignVoice />
+          <HelloRobot />
           <TechVideos />
           <Business onOpen={setLightbox} />
           <Contact />
