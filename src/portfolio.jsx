@@ -36,7 +36,7 @@ import seabornLogo from "./assets/logos/seaborn.svg";
 import aiLogo from "./assets/logos/ai.svg";
 import railwayLogo from "./assets/logos/railway.svg"; // Devicon's is white-on-transparent
 import { TechVideos } from "./highlights";
-import { HelloRobot } from "./hello";
+import { Reach } from "./reach";
 
 /* ── Content ── */
 // The skill areas, each with the tools used in it.
@@ -559,7 +559,7 @@ export function Contours() {
 
 function SectionHead({ title, label, sub }) {
   return (
-    <div className="sec-head" data-reveal="wipe">
+    <div className="sec-head" data-reveal>
       <h2 className="cond sec-title">{title}</h2>
       <div className="sec-meta" data-reveal style={stagger(1)}>
         <p className="hud-label">{label}</p>
@@ -716,7 +716,7 @@ const skillShort = { data: "Data", build: "Build", tools: "Tools" };
 
 function Skills() {
   return (
-    <section id="skills" className="section" data-reveal-style="scan">
+    <section id="skills" className="section">
       <Contours />
       <SectionHead title="Skills" label="What I work with" sub={`${disciplines.length} areas`} />
       <div className="skills-grid">
@@ -919,7 +919,7 @@ function ShopPanel({ onOpen }) {
 
 function Business({ onOpen }) {
   return (
-    <section id="business" className="section" data-reveal-style="scan">
+    <section id="business" className="section">
       <Contours />
       <SectionHead title="Business" label="What I'm building" sub={`${ventures.length + 1} ventures`} />
       <SubHead label="Software" title="SaaS products" sub="Built and run by me" />
@@ -971,9 +971,9 @@ function Lightbox({ index, setIndex }) {
 /* ── Contact ── */
 function Contact() {
   return (
-    <section id="contact" className="section contact tone tone-ink" data-reveal-style="scan">
+    <section id="contact" className="section contact tone tone-ink">
       <Contours />
-      <div data-reveal="wipe">
+      <div data-reveal>
         <h2 className="cond contact-title">Let's<br />work.</h2>
         <p className="contact-sub" data-reveal style={stagger(1)}>I'm open to projects, collaborations and internships.</p>
       </div>
@@ -1008,9 +1008,9 @@ export default function Portfolio() {
           <Achievements />
           <Skills />
           <Projects />
-          <HelloRobot />
           <TechVideos />
           <Business onOpen={setLightbox} />
+          <Reach />
           <Contact />
           <footer className="footer tone tone-ink">
             <span className="cond footer-name">Rin Layheang</span>

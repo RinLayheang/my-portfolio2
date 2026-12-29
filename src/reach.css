@@ -1,0 +1,44 @@
+.reach {
+  --reach-bg: #f5f5f4; --reach-ink: #0c0c0e; --reach-accent: var(--teal); --reach-line: rgba(12, 12, 14, 0.18);
+  position: relative; isolation: isolate; overflow: hidden; margin-top: 0;
+  padding: clamp(56px, 7vw, 96px) var(--gutter) 24px; background: var(--reach-bg); color: var(--reach-ink); text-align: center;
+}
+.reach-kicker { display: flex; justify-content: center; align-items: center; gap: 14px; font-size: 12px; letter-spacing: 0.42em; text-transform: uppercase; }
+.reach-kicker i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.reach h2 { margin: 18px 0 16px; font: 800 clamp(38px, 6.4vw, 88px)/1 var(--display); letter-spacing: -0.035em; }
+.reach h2 em { font-style: normal; color: var(--reach-accent); }
+.reach-sub { max-width: 44ch; margin: 0 auto; color: #4a4a50; }
+.reach-btn { position: relative; z-index: 1; display: inline-flex; gap: 12px; margin-top: 24px; padding: 12px 26px; border-radius: 99px; background: var(--reach-ink); color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; }
+.reach-btn:hover { background: var(--reach-accent); }
+
+.reach-art { position: relative; max-width: 1600px; margin: clamp(-90px, -5vw, -10px) auto 0; pointer-events: none; }
+@media (max-width: 1600px) { .reach-art { margin-inline: calc(-1 * var(--gutter) - 16px); } }
+.reach-art img { position: relative; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; filter: contrast(1.06); }
+.reach-art svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--reach-line); stroke-width: 1; }
+.reach-art svg * { vector-effect: non-scaling-stroke; }
+
+/* calm motion: the hands drift in from each side, then breathe toward each other */
+.reach-art .reach-robot { clip-path: inset(0 50% 0 0); animation: reach-left 5s ease-in-out infinite alternate; }
+.reach-art .reach-human { position: absolute; inset: 0; height: 100%; clip-path: inset(0 0 0 50%); animation: reach-right 5s ease-in-out infinite alternate; }
+.reach-art svg { animation: reach-orbit 9s ease-in-out infinite alternate; }
+@keyframes reach-left { to { transform: translateX(0.9%); } }
+@keyframes reach-right { to { transform: translateX(-0.9%); } }
+@keyframes reach-orbit { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
+.reveal-ready .reach-art[data-reveal] { opacity: 1; translate: none; }
+.reveal-ready .reach-art img { transition: translate 2.4s var(--ease), opacity 1.6s ease; }
+.reveal-ready .reach-art:not(.is-visible) img { opacity: 0; }
+.reveal-ready .reach-art:not(.is-visible) .reach-robot { translate: -7% 0; }
+.reveal-ready .reach-art:not(.is-visible) .reach-human { translate: 7% 0; }
+
+.reach-side { position: absolute; font-size: 11px; line-height: 2.1; letter-spacing: 0.28em; text-transform: uppercase; text-align: left; border-left: 1px solid var(--reach-line); padding-left: 16px; color: #4a4a50; }
+.reach-side-a { top: 150px; right: var(--gutter); }
+.reach-side-b { bottom: 48px; left: var(--gutter); }
+
+
+@media (max-width: 1100px) {
+  .reach-side { display: none; }
+}
+@media (max-width: 700px) {
+  .reach-art { margin: 20px calc(-1 * var(--gutter) - 8px) 8px; }
+  .reach-art img { aspect-ratio: 4 / 3; object-fit: cover; }
+}

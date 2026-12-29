@@ -56,22 +56,19 @@ export function TechVideos() {
   const [pos, setPos] = useState(2);
   const [settled, setSettled] = useState(2);
   const [seen, setSeen] = useState(false);
-  const [held, setHeld] = useState(false); // the visitor picked a video, so stop moving on
   const [sound, setSound] = useState(false);
   const [live, setLive] = useState(null); // the step whose video has started playing
   const phone = useRef(null);
   const player = useRef(null);
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const swipe = useRef(null); // where a finger or mouse went down
+  const swiped = useRef(false); // so that the end of a drag is not also a click on a card
   const video = at(pos);
-  const playing = seen && settled === pos && (!calm || held);
+  const playing = seen && settled === pos;
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.4 });
     io.observe(phone.current);
-    // a tap inside TikTok's player only shows up as the window losing focus
-    const onBlur = () => setTimeout(() => { if (phone.current?.contains(document.activeElement)) setHeld(true); });
-    window.addEventListener("blur", onBlur);
-    return () => { io.disconnect(); window.removeEventListener("blur", onBlur); };
+    return () => io.disconnect();
   }, []);
 
   // the player is loaded once the slide has finished
@@ -80,21 +77,27 @@ export function TechVideos() {
     return () => clearTimeout(t);
   }, [pos]);
 
+  // the row always moves on by itself; choosing a video restarts the count
   useEffect(() => {
-    if (!seen || held || calm) return;
+    if (!seen) return;
     // time counts from when the video starts; a player that never reports still moves on
     const t = setTimeout(() => setPos((p) => p + 1), live === pos ? STEP_MS : STEP_MS + 5000);
     return () => clearTimeout(t);
-  }, [pos, live, seen, held, calm]);
+  }, [pos, live, seen]);
 
-  const pick = (k) => { setPos(k); setHeld(true); };
+  const step = (n) => setPos((p) => p + n);
+  const onSwipeEnd = (e) => {
+    const dx = swipe.current === null ? 0 : e.clientX - swipe.current;
+    swipe.current = null;
+    swiped.current = Math.abs(dx) > 40;
+    if (swiped.current) step(dx < 0 ? 1 : -1);
+  };
 
   // TikTok's player takes orders by message
   const tell = (type) => player.current?.contentWindow?.postMessage({ type, "x-tiktok-player": true }, "https://www.tiktok.com");
   const toggleSound = () => {
     tell(sound ? "mute" : "unMute");
     setSound(!sound);
-    setHeld(true);
   };
   // once a player is ready, start it, with sound only if the visitor asked for it
   useEffect(() => {
@@ -115,13 +118,21 @@ export function TechVideos() {
       <p className="tv-sub">I explain AI, software and data topics in short videos on TikTok.</p>
       <a className="tv-follow" href={PROFILE} target="_blank" rel="noopener noreferrer">Follow @heangbeksloy</a>
 
-      <div className="tv-stage">
+      <div className="tv-stage"
+        onPointerDown={(e) => { swipe.current = e.clientX; swiped.current = false; }}
+        onClickCapture={(e) => { if (swiped.current && e.detail) e.stopPropagation(); }} onPointerUp={onSwipeEnd} onPointerCancel={() => { swipe.current = null; }}
+        onKeyDown={(e) => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); }}>
+        {[[-1, "Previous video", "M15 5l-7 7 7 7"], [1, "Next video", "M9 5l7 7-7 7"]].map(([n, label, d]) => (
+          <button type="button" key={n} className="tv-arrow" data-side={n} aria-label={label} onClick={() => step(n)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
+          </button>
+        ))}
         {[-3, -2, -1, 0, 1, 2, 3].map((o) => {
           const v = at(pos + o);
           const shown = Math.abs(o) === 1 || Math.abs(o) === 2;
           return (
             <button type="button" key={pos + o} className="tv-card" style={{ "--o": o }} data-far={Math.abs(o) === 3}
-              onClick={() => pick(pos + o)} tabIndex={shown ? 0 : -1} aria-hidden={!shown}>
+              onClick={() => setPos(pos + o)} tabIndex={shown ? 0 : -1} aria-hidden={!shown}>
               <img src={cover(v)} width="400" height="711" alt="" decoding="async" />
               <span>{v.title}</span>
             </button>
@@ -133,11 +144,9 @@ export function TechVideos() {
             {[-1, 0, 1].map((o) => (
               <img key={pos + o} className="tv-slide" style={{ "--o": o }} src={cover(at(pos + o))} width="400" height="711" alt="" decoding="async" />
             ))}
-            {playing ? (
-              <iframe key={video.id} ref={player} className={live === pos ? "is-live" : ""} title={video.title} allow="autoplay; encrypted-media; fullscreen"
+            {playing && (
+              <iframe key={video.id} ref={player} className={live === pos ? "is-live" : ""} title={video.title} tabIndex={-1} allow="autoplay; encrypted-media; fullscreen"
                 src={`https://www.tiktok.com/player/v1/${video.id}?autoplay=1&loop=1&rel=0&music_info=0&description=0&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&closed_caption=0&native_context_menu=0`} />
-            ) : (
-              calm && <button type="button" onClick={() => setHeld(true)} aria-label={`Play: ${video.title}`}><b aria-hidden="true">▶</b></button>
             )}
             <TikTokChrome title={video.title} sound={sound} onSound={playing ? toggleSound : null} />
           </div>
@@ -145,7 +154,7 @@ export function TechVideos() {
         </div>
       </div>
 
-      <p className="tv-now" aria-live={held ? "polite" : "off"}>
+      <p className="tv-now" aria-live="off">
         {video.title} · <a href={`${PROFILE}/video/${video.id}`} target="_blank" rel="noopener noreferrer">Open on TikTok</a>
       </p>
     </section>
