@@ -35,6 +35,7 @@ import sqlLogo from "./assets/logos/sql.svg";
 import seabornLogo from "./assets/logos/seaborn.svg";
 import aiLogo from "./assets/logos/ai.svg";
 import railwayLogo from "./assets/logos/railway.svg"; // Devicon's is white-on-transparent
+import { SignVoice, TechVideos } from "./highlights";
 
 /* ── Content ── */
 // The skill areas, each with the tools used in it.
@@ -990,6 +991,8 @@ export default function Portfolio() {
           <Achievements />
           <Skills />
           <Projects />
+          <SignVoice />
+          <TechVideos />
           <Business onOpen={setLightbox} />
           <Contact />
           <footer className="footer tone tone-ink">
